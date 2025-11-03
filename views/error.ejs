@@ -1,0 +1,21 @@
+<%- include('partials/header', { title: 'Error', active: '' }) %>
+    <div class="min-h-screen flex items-center justify-center py-12">
+        <div class="bg-white shadow rounded-lg p-8 max-w-xl w-full text-center">
+            <div class="text-red-600 text-5xl mb-4">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h1 class="text-2xl font-semibold mb-3">Oops! Something went wrong</h1>
+            <div class="bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4">
+                <p class="m-0"><%= message %></p>
+            </div>
+            <% if (error && process.env.NODE_ENV === 'development') { %>
+                <pre class="text-left bg-gray-100 border border-gray-200 rounded p-3 overflow-auto max-h-60"><code><%= error.stack %></code></pre>
+            <% } %>
+            <div class="mt-6 flex justify-center space-x-3">
+                <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Return to Home</a>
+                <a href="javascript:history.back()" class="border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded">Go Back</a>
+            </div>
+            <p class="text-gray-400 text-sm mt-4">Error ID: <%= new Date().getTime() %></p>
+        </div>
+    </div>
+<%- include('partials/footer') %>

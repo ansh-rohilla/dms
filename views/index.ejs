@@ -1,0 +1,143 @@
+<%- include('partials/header', { 
+    title: 'Dashboard',
+    active: 'dashboard'
+}) %>
+                <div>
+                    <p class="text-gray-500">Total Items</p>
+                    <h3 class="text-2xl font-bold" id="totalItems"><%= counts ? counts.items : 0 %></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                    <i class="fas fa-truck text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500">Active Shipments</p>
+                    <h3 class="text-2xl font-bold" id="activeShipments"><%= counts ? counts.shipments : 0 %></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500">Pending Orders</p>
+                    <h3 class="text-2xl font-bold" id="pendingOrders"><%= counts ? counts.orders : 0 %></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-red-100 text-red-600 mr-4">
+                    <i class="fas fa-exclamation-circle text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500">Issues</p>
+                    <h3 class="text-2xl font-bold" id="totalIssues">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+        <h2 class="text-xl font-semibold mb-4">Recent Activities</h2>
+        <div class="space-y-4" id="recentActivities">
+            <!-- Activities will be loaded here via JavaScript -->
+            <p class="text-gray-500">Loading activities...</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <a href="/orders/new" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                    <i class="fas fa-plus text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold">Create New Order</h3>
+                    <p class="text-gray-500 text-sm">Add a new customer order</p>
+                </div>
+            </div>
+        </a>
+
+        <a href="/shipments/new" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                    <i class="fas fa-shipping-fast text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold">New Shipment</h3>
+                    <p class="text-gray-500 text-sm">Create a new shipment</p>
+                </div>
+            </div>
+        </a>
+
+        <a href="/inventory" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                    <i class="fas fa-warehouse text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold">Inventory</h3>
+                    <p class="text-gray-500 text-sm">Manage inventory levels</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Values are server-rendered; no mock fills. Optionally, fetch live counts here if needed.
+
+            // Mock recent activities
+            const activities = [
+                { type: 'shipment', text: 'Shipment #SHP-1001 is out for delivery', time: '10 min ago' },
+                { type: 'order', text: 'New order #ORD-2045 received', time: '25 min ago' },
+                { type: 'inventory', text: 'Low stock alert for Product XYZ', time: '1 hour ago' },
+                { type: 'shipment', text: 'Shipment #SHP-1000 has been delivered', time: '2 hours ago' }
+            ];
+
+            const activitiesContainer = document.getElementById('recentActivities');
+            activitiesContainer.innerHTML = activities.map(activity => `
+                <div class="flex items-start pb-3 border-b border-gray-100 last:border-0 last:pb-0">
+                    <div class="p-2 rounded-full bg-${getActivityColor(activity.type)}-100 text-${getActivityColor(activity.type)}-600 mr-3">
+                        <i class="fas ${getActivityIcon(activity.type)}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm">${activity.text}</p>
+                        <span class="text-xs text-gray-500">${activity.time}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            function getActivityColor(type) {
+                const colors = {
+                    'shipment': 'blue',
+                    'order': 'green',
+                    'inventory': 'yellow',
+                    'alert': 'red'
+                };
+                return colors[type] || 'gray';
+            }
+
+            function getActivityIcon(type) {
+                const icons = {
+                    'shipment': 'fa-truck',
+                    'order': 'fa-shopping-cart',
+                    'inventory': 'fa-boxes',
+                    'alert': 'fa-exclamation-triangle'
+                };
+                return icons[type] || 'fa-circle';
+            }
+        });
+    </script>
+<%- include('partials/footer') %>

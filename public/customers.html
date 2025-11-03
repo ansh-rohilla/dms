@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>Customers - Smart Logistics</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+	<header class="bg-blue-700 text-white">
+		<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+			<h1 class="text-xl font-semibold">Smart Logistics – Customers</h1>
+			<nav class="space-x-3 text-sm">
+				<a class="hover:underline" href="/">Dashboard</a>
+				<a class="hover:underline" href="/customers.html">Customers</a>
+			</nav>
+		</div>
+	</header>
+	<main class="max-w-7xl mx-auto p-4">
+		<div class="grid md:grid-cols-3 gap-4">
+			<section class="md:col-span-2 bg-white p-4 rounded shadow">
+				<h2 class="text-lg font-semibold mb-3">Customers</h2>
+				<div class="overflow-x-auto">
+					<table class="min-w-full text-sm" id="custTable">
+						<thead class="bg-gray-100">
+							<tr>
+								<th class="px-3 py-2 text-left">Name</th>
+								<th class="px-3 py-2 text-left">City</th>
+								<th class="px-3 py-2 text-left">Email</th>
+								<th class="px-3 py-2 text-right">Actions</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+			</section>
+			<section class="bg-white p-4 rounded shadow">
+				<h2 class="text-lg font-semibold mb-3">Add Customer</h2>
+				<form id="custForm" class="space-y-2">
+					<input class="border rounded px-3 py-2 w-full" name="CustomerName" placeholder="Customer Name" required>
+					<input class="border rounded px-3 py-2 w-full" name="City" placeholder="City">
+					<input class="border rounded px-3 py-2 w-full" name="Email" placeholder="Email" type="email">
+					<button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded" type="submit">Save</button>
+				</form>
+			</section>
+		</div>
+	</main>
+	<script>
+	function toast(m, ok=true){ alert(m); }
+	async function loadCustomers(){
+		const tbody = document.querySelector('#custTable tbody');
+		tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-2">Loading...</td></tr>';
+		try{
+			const res = await fetch('/api/customers');
+			const rows = await res.json();
+			tbody.innerHTML = rows.map(r=>`
+				<tr>
+					<td class=\"px-3 py-2\">${r.CustomerName}</td>
+					<td class=\"px-3 py-2\">${r.City||''}</td>
+					<td class=\"px-3 py-2\">${r.Email||''}</td>
+					<td class=\"px-3 py-2 text-right\"><button onclick=\"delCust(${r.CustomerID})\" class=\"text-red-600 hover:underline\">Delete</button></td>
+				</tr>`).join('');
+		}catch(e){
+			tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-2 text-red-600">Failed to load.</td></tr>';
+		}
+	}
+	async function delCust(id){
+		if(!confirm('Delete customer?')) return;
+		const res = await fetch('/api/customers/'+id, { method:'DELETE' });
+		const j = await res.json();
+		toast(j.message || j.error, res.ok);
+		loadCustomers();
+	}
+	document.getElementById('custForm').addEventListener('submit', async (e)=>{
+		e.preventDefault();
+		const fd = new FormData(e.target);
+		const payload = Object.fromEntries(fd.entries());
+		const res = await fetch('/api/customers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+		const j = await res.json();
+		toast(j.message || j.error, res.ok);
+		e.target.reset();
+		loadCustomers();
+	});
+	loadCustomers();
+	</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>Shipments - Smart Logistics</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+	<header class="bg-blue-700 text-white">
+		<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+			<h1 class="text-xl font-semibold">Smart Logistics – Shipments</h1>
+			<nav class="space-x-3 text-sm">
+				<a class="hover:underline" href="/">Dashboard</a>
+			</nav>
+		</div>
+	</header>
+	<main class="max-w-7xl mx-auto p-4">
+		<section class="bg-white p-4 rounded shadow">
+			<h2 class="text-lg font-semibold mb-3">Dispatch / Delivery</h2>
+			<div class="grid md:grid-cols-2 gap-3">
+				<div class="space-y-2">
+					<h3 class="font-semibold">Dispatch Order</h3>
+					<input id="dispatchOrderId" class="border rounded px-3 py-2 w-full" placeholder="Order ID" type="number" min="1">
+					<button id="dispatchBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Dispatch</button>
+				</div>
+				<div class="space-y-2">
+					<h3 class="font-semibold">Mark Delivered</h3>
+					<input id="deliverShipmentId" class="border rounded px-3 py-2 w-full" placeholder="Shipment ID" type="number" min="1">
+					<button id="deliverBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Deliver</button>
+				</div>
+			</div>
+		</section>
+	</main>
+	<script>
+	document.getElementById('dispatchBtn').addEventListener('click', async ()=>{
+		const id = Number(document.getElementById('dispatchOrderId').value);
+		if(!id) return alert('Enter Order ID');
+		const res = await fetch('/api/shipments/'+id+'/dispatch', { method:'POST' });
+		const j = await res.json();
+		alert(j.message || j.error);
+	});
+	document.getElementById('deliverBtn').addEventListener('click', async ()=>{
+		const id = Number(document.getElementById('deliverShipmentId').value);
+		if(!id) return alert('Enter Shipment ID');
+		const res = await fetch('/api/shipments/'+id+'/deliver', { method:'POST' });
+		const j = await res.json();
+		alert(j.message || j.error);
+	});
+	</script>
+</body>
+</html>

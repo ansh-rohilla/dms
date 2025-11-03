@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>Create Order - Smart Logistics</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+	<header class="bg-blue-700 text-white">
+		<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+			<h1 class="text-xl font-semibold">Smart Logistics – Create Order</h1>
+			<nav class="space-x-3 text-sm">
+				<a class="hover:underline" href="/">Dashboard</a>
+				<a class="hover:underline" href="/orders.html">Orders</a>
+			</nav>
+		</div>
+	</header>
+	<main class="max-w-3xl mx-auto p-4">
+		<section class="bg-white p-4 rounded shadow">
+			<h2 class="text-lg font-semibold mb-3">New Order</h2>
+			<form id="orderForm" class="space-y-3">
+				<input class="border rounded px-3 py-2 w-full" name="CustomerID" placeholder="Customer ID (optional)" type="number" min="1">
+				<div id="items" class="space-y-2"></div>
+				<button type="button" id="addLine" class="border px-3 py-1 rounded">Add Item</button>
+				<div class="flex gap-2">
+					<button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded" type="submit">Place Order</button>
+					<button type="button" id="txDemo" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded">Transaction Demo</button>
+				</div>
+			</form>
+		</section>
+	</main>
+	<script>
+	function lineTpl(){
+		return `<div class=\"flex gap-2\">
+			<input class=\"border rounded px-3 py-2 w-full\" name=\"ItemID\" placeholder=\"Item ID\" type=\"number\" min=\"1\" required>
+			<input class=\"border rounded px-3 py-2 w-full\" name=\"Quantity\" placeholder=\"Quantity\" type=\"number\" min=\"1\" required>
+			<button type=\"button\" class=\"text-red-600\" onclick=\"this.parentElement.remove()\">Remove</button>
+		</div>`;
+	}
+	const itemsDiv = document.getElementById('items');
+	document.getElementById('addLine').addEventListener('click', ()=>{
+		itemsDiv.insertAdjacentHTML('beforeend', lineTpl());
+	});
+	// start with one line
+	itemsDiv.insertAdjacentHTML('beforeend', lineTpl());
+
+	document.getElementById('orderForm').addEventListener('submit', async (e)=>{
+		e.preventDefault();
+		const fd = new FormData(e.target);
+		const CustomerID = fd.get('CustomerID') ? Number(fd.get('CustomerID')) : null;
+		const lines = [...itemsDiv.querySelectorAll('div')].map(div=>{
+			const ItemID = Number(div.querySelector('input[name="ItemID"]').value);
+			const Quantity = Number(div.querySelector('input[name="Quantity"]').value);
+			return { ItemID, Quantity };
+		});
+		const res = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ CustomerID, items: lines }) });
+		const j = await res.json();
+		alert(j.message || j.error);
+		if(res.ok) window.location.href = '/orders.html';
+	});
+
+	document.getElementById('txDemo').addEventListener('click', async ()=>{
+		// order an intentionally large quantity to trigger rollback
+		const res = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: [{ ItemID: 1, Quantity: 999999 }] }) });
+		const j = await res.json();
+		alert(res.ok ? 'Unexpected success' : 'Transaction rolled back – Insufficient stock');
+	});
+	</script>
+</body>
+</html>

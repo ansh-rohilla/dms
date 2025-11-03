@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>Reports - Smart Logistics</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+	<header class="bg-blue-700 text-white">
+		<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+			<h1 class="text-xl font-semibold">Smart Logistics – Reports</h1>
+			<nav class="space-x-3 text-sm">
+				<a class="hover:underline" href="/">Dashboard</a>
+			</nav>
+		</div>
+	</header>
+	<main class="max-w-7xl mx-auto p-4 space-y-4">
+		<section class="bg-white p-4 rounded shadow">
+			<h2 class="text-lg font-semibold mb-3">Low Stock</h2>
+			<div id="lowStock">Loading...</div>
+		</section>
+		<section class="bg-white p-4 rounded shadow grid md:grid-cols-2 gap-4">
+			<div>
+				<h2 class="text-lg font-semibold mb-3">Suppliers Summary</h2>
+				<div id="supSummary">Loading...</div>
+			</div>
+			<div>
+				<h2 class="text-lg font-semibold mb-3">Customers Summary</h2>
+				<div id="custSummary">Loading...</div>
+			</div>
+		</section>
+	</main>
+	<script>
+	async function loadReports(){
+		const [low, sup, cust] = await Promise.all([
+			fetch('/api/reports/low-stock').then(r=>r.json()),
+			fetch('/api/reports/suppliers').then(r=>r.json()),
+			fetch('/api/reports/customers').then(r=>r.json()),
+		]);
+		document.getElementById('lowStock').innerHTML = Array.isArray(low)&&low.length ? `<ul class="list-disc ml-5">${low.map(i=>`<li>${i.ItemName} – Qty ${i.Quantity}</li>`).join('')}</ul>` : 'No low stock items.';
+		document.getElementById('supSummary').innerHTML = `<ul class="list-disc ml-5">${sup.map(s=>`<li>${s.SupplierName} – ${s.NumItems} items</li>`).join('')}</ul>`;
+		document.getElementById('custSummary').innerHTML = `<ul class="list-disc ml-5">${cust.map(c=>`<li>${c.CustomerName} – ${c.NumOrders} orders</li>`).join('')}</ul>`;
+	}
+	loadReports();
+	</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>Items - Smart Logistics</title>
+	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+	<header class="bg-blue-700 text-white">
+		<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+			<h1 class="text-xl font-semibold">Smart Logistics – Items</h1>
+			<nav class="space-x-3 text-sm">
+				<a class="hover:underline" href="/">Dashboard</a>
+				<a class="hover:underline font-semibold" href="/items.html">Items</a>
+				<a class="hover:underline" href="/suppliers.html">Suppliers</a>
+				<a class="hover:underline" href="/customers.html">Customers</a>
+				<a class="hover:underline" href="/orders.html">Orders</a>
+				<a class="hover:underline" href="/create-order.html">Create Order</a>
+			</nav>
+		</div>
+	</header>
+	<main class="max-w-7xl mx-auto p-4">
+		<div class="grid md:grid-cols-3 gap-4">
+			<section class="md:col-span-2 bg-white p-4 rounded shadow">
+				<h2 class="text-lg font-semibold mb-3">Items</h2>
+				<div class="overflow-x-auto">
+					<table class="min-w-full text-sm" id="itemsTable">
+						<thead class="bg-gray-100">
+							<tr>
+								<th class="px-3 py-2 text-left">Name</th>
+								<th class="px-3 py-2 text-left">Category</th>
+								<th class="px-3 py-2 text-right">Qty</th>
+								<th class="px-3 py-2 text-right">Price</th>
+								<th class="px-3 py-2 text-right">Actions</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+			</section>
+			<section class="bg-white p-4 rounded shadow">
+				<h2 class="text-lg font-semibold mb-3">Add Item</h2>
+				<form id="itemForm" class="space-y-2">
+					<input class="border rounded px-3 py-2 w-full" name="ItemName" placeholder="Item Name" required>
+					<input class="border rounded px-3 py-2 w-full" name="Category" placeholder="Category">
+					<input class="border rounded px-3 py-2 w-full" name="Price" placeholder="Price" type="number" step="0.01" min="0" required>
+					<input class="border rounded px-3 py-2 w-full" name="Quantity" placeholder="Quantity" type="number" min="0" value="0" required>
+					<input class="border rounded px-3 py-2 w-full" name="ReorderLevel" placeholder="Reorder Level" type="number" min="0" value="10" required>
+					<input class="border rounded px-3 py-2 w-full" name="SupplierID" placeholder="Supplier ID (optional)" type="number" min="0">
+					<button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded" type="submit">Save</button>
+				</form>
+			</section>
+		</div>
+	</main>
+	<script>
+	function toast(msg, ok=true){ alert(msg); }
+	async function loadItems(){
+		const tbody = document.querySelector('#itemsTable tbody');
+		tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-2">Loading...</td></tr>';
+		try{
+			const res = await fetch('/api/items');
+			const rows = await res.json();
+			tbody.innerHTML = rows.map(i=>`
+				<tr>
+					<td class=\"px-3 py-2\">${i.ItemName}</td>
+					<td class=\"px-3 py-2\">${i.Category||''}</td>
+					<td class=\"px-3 py-2 text-right\">${i.Quantity}</td>
+					<td class=\"px-3 py-2 text-right\">₹${Number(i.Price).toFixed(2)}</td>
+					<td class=\"px-3 py-2 text-right space-x-2\">
+						<button onclick=\"delItem(${i.ItemID})\" class=\"text-red-600 hover:underline\">Delete</button>
+					</td>
+				</tr>
+			`).join('');
+		}catch(e){
+			tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-2 text-red-600">Failed to load.</td></tr>';
+		}
+	}
+	async function delItem(id){
+		if(!confirm('Delete item?')) return;
+		const res = await fetch('/api/items/'+id, { method:'DELETE' });
+		const j = await res.json();
+		toast(j.message || j.error, res.ok);
+		loadItems();
+	}
+	document.getElementById('itemForm').addEventListener('submit', async (e)=>{
+		e.preventDefault();
+		const fd = new FormData(e.target);
+		const payload = Object.fromEntries(fd.entries());
+		payload.Price = Number(payload.Price);
+		payload.Quantity = Number(payload.Quantity);
+		payload.ReorderLevel = Number(payload.ReorderLevel);
+		if(payload.SupplierID === '') payload.SupplierID = null;
+		const res = await fetch('/api/items', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+		const j = await res.json();
+		toast(j.message || j.error, res.ok);
+		e.target.reset();
+		loadItems();
+	});
+	loadItems();
+	</script>
+</body>
+</html>
